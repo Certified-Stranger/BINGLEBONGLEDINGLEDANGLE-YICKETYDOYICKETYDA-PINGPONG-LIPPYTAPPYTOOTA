@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="build-version" content="2026-12-03.1" />
+  <title>ByteOS — 8-Bit Web Desktop</title>
+  <style>
+    /* =========================================================
+       BYTEOS 8-BIT DESIGN SYSTEM & THEME VARIABLES
+       ========================================================= */
+    :root {
+      --bg-desktop: #1b2838;
+      --bg-window: #c0c0c0;
+      --bg-surface: #dfdfdf;
+      --bg-panel: #ffffff;
+      --text-main: #111111;
+      --text-muted: #444444;
+      --text-inverse: #ffffff;
+      --accent: #0055aa;
+      --accent-2: #00aa88;
+      --title-active-1: #003388;
+      --title-active-2: #0077cc;
+      --title-inactive: #7a7a7a;
+      --border-light: #ffffff;
+      --border-dark: #404040;
+      --border-black: #000000;
+      --taskbar-bg: #c0c0c0;
+      --font-pixel: "Courier New", Courier, "Lucida Console", Monaco, monospace;
+      --wallpaper-pattern: radial-gradient(#2a3f5a 2px, transparent 2px);
+      --wallpaper-size: 24px 24px;
+    }
+
+    /* Themes */
+    body.theme-gameboy {
+      --bg-desktop: #306230;
+      --bg-window: #9bbc0f;
+      --bg-surface: #8bac0f;
+      --bg-panel: #cadc9f;
+      --text-main: #0f380f;
+      --text-muted: #204820;
+      --text-inverse: #9bbc0f;
+      --accent: #0f380f;
+      --accent-2: #306230;
+      --title-active-1: #0f380f;
+      --title-active-2: #306230;
+      --title-inactive: #5a7a1c;
+      --border-light: #cadc9f;
+      --border-dark: #306230;
+      --border-black: #0f380f;
+      --taskbar-bg: #9bbc0f;
+    }
+
+    body.theme-vapor {
+      --bg-desktop: #1a0b2e;
+      --bg-window: #2b1947;
+      --bg-surface: #39225e;
+      --bg-panel: #160c28;
+      --text-main: #f3e8ff;
+      --text-muted: #b794f4;
+      --text-inverse: #160c28;
+      --accent: #ff2a85;
+      --accent-2: #00f0ff;
+      --title-active-1: #9d174d;
+      --title-active-2: #ff2a85;
+      --title-inactive: #4c3275;
+      --border-light: #6b46c1;
+      --border-dark: #120822;
+      --border-black: #090312;
+      --taskbar-bg: #2b1947;
+    }
+
+    body.theme-terminal {
+      --bg-desktop: #050805;
+      --bg-window: #0d160d;
+      --bg-surface: #132213;
+      --bg-panel: #070d07;
+      --text-main: #33ff33;
+      --text-muted: #1fa81f;
+      --text-inverse: #050805;
+      --accent: #33ff33;
+      --accent-2: #00cc66;
+      --title-active-1: #0d3b0d;
+      --title-active-2: #1c6b1c;
+      --title-inactive: #112611;
+      --border-light: #267326;
+      --border-dark: #091409;
+      --border-black: #000000;
+      --taskbar-bg: #0d160d;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      image-rendering: pixelated;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-pixel);
+      font-size: 13px;
+      color: var(--text-main);
+      background: var(--bg-desktop);
+    }
+
+    input, textarea, select {
+      user-select: text;
+      font-family: var(--font-pixel);
+    }
+
+    /* 8-Bit Bevel Utilities */
+    .bevel-out {
+      background: var(--bg-window);
+      border-top: 2px solid var(--border-light);
+      border-left: 2px solid var(--border-light);
+      border-right: 2px solid var(--border-dark);
+      border-bottom: 2px solid var(--border-dark);
+      box-shadow: 2px 2px 0 var(--border-black);
+    }
+
+    .bevel-in {
+      background: var(--bg-panel);
+      border-top: 2px solid var(--border-dark);
+      border-left: 2px solid var(--border-dark);
+      border-right: 2px solid var(--border-light);
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    .btn-8bit {
+      background: var(--bg-window);
+      color: var(--text-main);
+      border-top: 2px solid var(--border-light);
+      border-left: 2px solid var(--border-light);
+      border-right: 2px solid var(--border-dark);
+      border-bottom: 2px solid var(--border-dark);
+      box-shadow: 1px 1px 0 var(--border-black);
+      padding: 4px 10px;
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-8bit:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-8bit:active, .btn-8bit.active {
+      border-top: 2px solid var(--border-dark);
+      border-left: 2px solid var(--border-dark);
+      border-right: 2px solid var(--border-light);
+      border-bottom: 2px solid var(--border-light);
+      transform: translate(1px, 1px);
+    }
+
+    /* =========================================================
+       BOOT SCREEN (POST ANIMATION)
+       ========================================================= */
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      background: #0a0c10;
+      color: #33ff66;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      cursor: pointer;
+    }
+
+    #boot-screen.hidden {
+      display: none;
+    }
+
+    .boot-box {
+      width: min(560px, 95vw);
+      border: 4px solid #33ff66;
+      padding: 24px;
+      background: #050709;
+      box-shadow: 8px 8px 0 #143d22;
+    }
+
+    .boot-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .boot-logo svg {
+      width: 64px;
+      height: 64px;
+      animation: pulseLogo 1.2s steps(2) infinite;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .boot-title {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 3px 3px 0 #00aa55;
+    }
+
+    .boot-log {
+      font-size: 13px;
+      line-height: 1.6;
+      min-height: 115px;
+      color: #9effb8;
+      margin-bottom: 16px;
+    }
+
+    .boot-bar-wrap {
+      width: 100%;
+      height: 24px;
+      border: 2px solid #33ff66;
+      padding: 3px;
+      background: #000;
+    }
+
+    .boot-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        #33ff66 0px,
+        #33ff66 12px,
+        #0a0c10 12px,
+        #0a0c10 16px
+      );
+      transition: width 0.15s steps(8);
+    }
+
+    .boot-hint {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #6b8f77;
+      text-align: right;
+    }
+
+    /* =========================================================
+       DESKTOP ENVIRONMENT & WALLPAPERS
+       ========================================================= */
+    #desktop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 38px;
+      background-color: var(--bg-desktop);
+      background-image: var(--wallpaper-pattern);
+      background-size: var(--wallpaper-size);
+      background-position: center;
+      overflow: hidden;
+    }
+
+    #desktop.wp-grid {
+      background-color: #120924;
+      background-image:
+        linear-gradient(to right, rgba(255, 42, 133, 0.28) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.28) 2px, transparent 2px);
+      background-size: 36px 36px;
+    }
+
+    #desktop.wp-stars {
+      background-color: #090d16;
+      background-image:
+        radial-gradient(#ffffff 1.5px, transparent 1.5px),
+        radial-gradient(#7dd3fc 1px, transparent 1px);
+      background-size: 64px 64px, 37px 37px;
+      background-position: 0 0, 19px 23px;
+    }
+
+    #desktop.wp-checker {
+      background-color: #1f3a52;
+      background-image:
+        linear-gradient(45deg, #274966 25%, transparent 25%),
+        linear-gradient(-45deg, #274966 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #274966 75%),
+        linear-gradient(-45deg, transparent 75%, #274966 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+    }
+
+    #desktop.wp-sunset {
+      background: linear-gradient(180deg, #1b0b38 0%, #581845 38%, #c70039 68%, #ff5733 88%, #ffc300 100%);
+    }
+
+    #desktop.wp-custom {
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    /* Desktop Icons Grid */
+    #desktop-icons {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 10px;
+      z-index: 2;
+    }
+
+    .desktop-icon {
+      width: 84px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      border: 2px solid transparent;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #000000;
+    }
+
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border: 2px dashed rgba(255, 255, 255, 0.6);
+    }
+
+    .desktop-icon.selected {
+      background: rgba(0, 85, 170, 0.55);
+      border: 2px dotted #ffffff;
+    }
+
+    .desktop-icon svg {
+      width: 36px;
+      height: 36px;
+      margin-bottom: 5px;
+      filter: drop-shadow(2px 2px 0 #000);
+    }
+
+    .desktop-icon span {
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    /* Snap Preview Overlay */
+    #snap-preview {
+      position: fixed;
+      top: 4px;
+      bottom: 42px;
+      width: calc(50% - 8px);
+      border: 4px dashed #00f0ff;
+      background: rgba(0, 240, 255, 0.16);
+      z-index: 8000;
+      pointer-events: none;
+      display: none;
+    }
+
+    #snap-preview.left { left: 4px; display: block; }
+    #snap-preview.right { right: 4px; display: block; }
+
+    /* =========================================================
+       STICKY NOTES (DESKTOP WIDGETS)
+       ========================================================= */
+    .sticky-note {
+      position: absolute;
+      width: 190px;
+      min-height: 160px;
+      background: #fff59d;
+      color: #1a1a1a;
+      border: 2px solid #000;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.65);
+      display: flex;
+      flex-direction: column;
+      z-index: 5;
+    }
+
+    .sticky-header {
+      background: #fbc02d;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: move;
+      border-bottom: 2px solid #000;
+    }
+
+    .sticky-body {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 6px;
+      font-size: 12px;
+      resize: both;
+      outline: none;
+      color: #111;
+    }
+
+    /* =========================================================
+       WINDOW MANAGER
+       ========================================================= */
+    .os-window {
+      position: absolute;
+      min-width: 280px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-window);
+      border-top: 3px solid var(--border-light);
+      border-left: 3px solid var(--border-light);
+      border-right: 3px solid var(--border-dark);
+      border-bottom: 3px solid var(--border-dark);
+      box-shadow: 4px 4px 0 var(--border-black);
+    }
+
+    .os-window.minimized {
+      display: none !important;
+    }
+
+    .os-window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .win-titlebar {
+      height: 28px;
+      background: var(--title-inactive);
+      color: #dddddd;
+      padding: 2px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: move;
+      flex-shrink: 0;
+    }
+
+    .os-window.focused .win-titlebar {
+      background: linear-gradient(90deg, var(--title-active-1), var(--title-active-2));
+      color: #ffffff;
+    }
+
+    .win-title-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: bold;
+      font-size: 12px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .win-title-left svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .win-controls {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .win-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .win-btn.close-btn:hover {
+      background: #d32f2f;
+      color: #fff;
+    }
+
+    .win-content {
+      flex: 1;
+      overflow: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .win-resize-handle {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 14px;
+      height: 14px;
+      cursor: nwse-resize;
+      background: linear-gradient(135deg, transparent 50%, var(--border-dark) 50%, var(--border-dark) 65%, transparent 65%, transparent 78%, var(--border-dark) 78%);
+    }
+
+    /* =========================================================
+       TASKBAR, START MENU & SYSTEM TRAY
+       ========================================================= */
+    #taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 38px;
+      background: var(--taskbar-bg);
+      border-top: 2px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      padding: 3px 6px;
+      gap: 6px;
+      z-index: 9000;
+    }
+
+    #start-btn {
+      height: 30px;
+      padding: 0 10px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+
+    #taskbar-apps {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      height: 30px;
+    }
+
+    .task-tab {
+      height: 28px;
+      max-width: 165px;
+      min-width: 95px;
+      padding: 0 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      justify-content: flex-start;
+    }
+
+    .task-tab.active-tab {
+      background: var(--bg-surface);
+      border-top: 2px solid var(--border-dark);
+      border-left: 2px solid var(--border-dark);
+      border-right: 2px solid var(--border-light);
+      border-bottom: 2px solid var(--border-light);
+    }
+
+    #system-tray {
+      height: 30px;
+      padding: 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .tray-item {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+
+    .notif-badge {
+      background: #e53935;
+      color: #fff;
+      font-size: 9px;
+      font-weight: bold;
+      padding: 1px 4px;
+      border: 1px solid #000;
+    }
+
+    /* Start Menu */
+    #start-menu {
+      position: fixed;
+      left: 4px;
+      bottom: 40px;
+      width: 260px;
+      z-index: 9500;
+      display: none;
+      flex-direction: row;
+    }
+
+    #start-menu.open {
+      display: flex;
+    }
+
+    .start-sidebar {
+      width: 32px;
+      background: linear-gradient(180deg, var(--title-active-1), var(--title-active-2));
+      color: #fff;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px 4px;
+      font-weight: bold;
+      font-size: 15px;
+      letter-spacing: 2px;
+    }
+
+    .start-items {
+      flex: 1;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 72vh;
+      overflow-y: auto;
+    }
+
+    .start-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .start-item:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .start-item svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .start-divider {
+      height: 2px;
+      background: var(--border-dark);
+      margin: 4px 0;
+    }
+
+    /* Context Menu & Notification Drawer */
+    #context-menu {
+      position: fixed;
+      width: 195px;
+      z-index: 9800;
+      display: none;
+      flex-direction: column;
+      padding: 3px;
+    }
+
+    #context-menu.open {
+      display: flex;
+    }
+
+    .ctx-item {
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .ctx-item:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #notif-center {
+      position: fixed;
+      right: 6px;
+      bottom: 42px;
+      width: 300px;
+      max-height: 360px;
+      z-index: 9600;
+      display: none;
+      flex-direction: column;
+      padding: 8px;
+    }
+
+    #notif-center.open {
+      display: flex;
+    }
+
+    .notif-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .notif-card {
+      padding: 6px;
+      font-size: 11px;
+      background: var(--bg-panel);
+      border: 2px solid var(--border-dark);
+    }
+
+    /* =========================================================
+       APP-SPECIFIC STYLES
+       ========================================================= */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 2px solid var(--border-dark);
+      align-items: center;
+    }
+
+    /* Calculator */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      flex: 1;
+    }
+
+    .calc-display {
+      width: 100%;
+      padding: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: right;
+      margin-bottom: 6px;
+      overflow-x: auto;
+    }
+
+    /* File Explorer */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 8px;
+      padding: 8px;
+      flex: 1;
+      align-content: start;
+      overflow-y: auto;
+    }
+
+    .file-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+
+    .file-card:hover {
+      background: rgba(0, 85, 170, 0.15);
+      border: 2px dashed var(--accent);
+    }
+
+    /* Image / PFP Viewer */
+    .pfp-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: repeating-conic-gradient(#808080 0% 25%, #a0a0a0 0% 50%) 50% / 16px 16px;
+      position: relative;
+    }
+
+    .pfp-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-radius 0.15s;
+    }
+
+    .pfp-frame.circle-mode {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      box-shadow: 0 0 0 4px #000000, 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    }
+
+    .pfp-frame.square-mode {
+      width: 220px;
+      height: 220px;
+      border: 4px solid #00f0ff;
+      box-shadow: 0 0 0 4px #000000, 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Terminal */
+    .term-out {
+      flex: 1;
+      background: #050805;
+      color: #33ff33;
+      padding: 8px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    .term-input-row {
+      display: flex;
+      background: #050805;
+      color: #33ff33;
+      padding: 4px 8px;
+      border-top: 1px solid #1f5c1f;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .term-input-row input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #33ff33;
+      outline: none;
+      font-size: 12px;
+    }
+
+    /* Toast Banner */
+    #toast-banner {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 9900;
+      max-width: 310px;
+      padding: 10px 12px;
+      display: none;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================
+       8-BIT BIOS STARTUP SCREEN
+       ========================================================= -->
+  <div id="boot-screen" title="Click anywhere to skip boot sequence">
+    <div class="boot-box">
+      <div class="boot-header">
+        <div class="boot-logo" id="boot-logo-slot"></div>
+        <div>
+          <div class="boot-title">ByteOS v2026.12</div>
+          <div style="font-size:12px;color:#33ff66;">8-BIT STATIC WEB KERNEL</div>
+        </div>
+      </div>
+      <div class="boot-log" id="boot-log"></div>
+      <div class="boot-bar-wrap">
+        <div class="boot-bar-fill" id="boot-bar"></div>
+      </div>
+      <div class="boot-hint">[CLICK OR PRESS ANY KEY TO BOOT IMMEDIATELY]</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       DESKTOP & WINDOW WORKSPACE
+       ========================================================= -->
+  <div id="desktop" class="wp-grid">
+    <div id="desktop-icons"></div>
+    <div id="snap-preview"></div>
+  </div>
+
+  <!-- Desktop Right-Click Context Menu -->
+  <div id="context-menu" class="bevel-out">
+    <div class="ctx-item" data-action="new-txt">+ New Text File</div>
+    <div class="ctx-item" data-action="new-note">+ New Sticky Note</div>
+    <div class="ctx-item" data-action="next-wp">Next Wallpaper</div>
+    <div class="ctx-item" data-action="refresh">Refresh Desktop</div>
+    <div class="ctx-item" data-action="open-term">Open ByteTerm</div>
+  </div>
+
+  <!-- Start Menu -->
+  <div id="start-menu" class="bevel-out">
+    <div class="start-sidebar">BYTE-OS 8-BIT</div>
+    <div class="start-items" id="start-menu-items"></div>
+  </div>
+
+  <!-- Notification Center Drawer -->
+  <div id="notif-center" class="bevel-out">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--border-dark);padding-bottom:4px;">
+      <strong>System Notifications</strong>
+      <button class="btn-8bit" id="clear-notifs-btn" style="padding:2px 6px;font-size:10px;">Clear</button>
+    </div>
+    <div class="notif-list" id="notif-list"></div>
+  </div>
+
+  <!-- Floating Toast Alert -->
+  <div id="toast-banner" class="bevel-out"></div>
+
+  <!-- Taskbar & System Tray -->
+  <div id="taskbar">
+    <button id="start-btn" class="btn-8bit">
+      <span id="start-icon-slot"></span>
+      <span>Start</span>
+    </button>
+    <div id="taskbar-apps"></div>
+    <div id="system-tray" class="bevel-in">
+      <span class="tray-item" id="tray-sound" title="Toggle Retro UI Beeps">🔊</span>
+      <span class="tray-item" id="tray-battery" title="Battery Status">🔋 100%</span>
+      <span class="tray-item" id="tray-notif" title="Notifications">
+        🔔 <span class="notif-badge" id="notif-count">0</span>
+      </span>
+      <span class="tray-item" id="tray-clock" style="font-weight:bold;">12:00 PM</span>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. PIXEL SVG ICON LIBRARY (ZERO EXTERNAL DEPENDENCIES)
+       ========================================================= */
+    const ICONS = {
+      logo: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="1" width="12" height="14" fill="#00aa88"/>
+        <rect x="3" y="2" width="10" height="12" fill="#00f0ff"/>
+        <rect x="4" y="2" width="8" height="4" fill="#ffffff"/>
+        <rect x="9" y="3" width="2" height="2" fill="#003388"/>
+        <rect x="4" y="8" width="8" height="5" fill="#1b2838"/>
+        <rect x="5" y="9" width="6" height="1" fill="#33ff66"/>
+        <rect x="5" y="11" width="4" height="1" fill="#33ff66"/>
+      </svg>`,
+      explorer: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="1" y="3" width="6" height="2" fill="#f59e0b"/>
+        <rect x="1" y="5" width="14" height="9" fill="#fbbf24"/>
+        <rect x="2" y="6" width="12" height="7" fill="#fde68a"/>
+        <rect x="1" y="5" width="14" height="1" fill="#fffbeb"/>
+      </svg>`,
+      editor: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="3" y="1" width="10" height="14" fill="#ffffff"/>
+        <rect x="3" y="1" width="10" height="2" fill="#0055aa"/>
+        <rect x="5" y="5" width="6" height="1" fill="#111111"/>
+        <rect x="5" y="7" width="6" height="1" fill="#111111"/>
+        <rect x="5" y="9" width="4" height="1" fill="#111111"/>
+        <rect x="10" y="10" width="4" height="4" fill="#f59e0b"/>
+      </svg>`,
+      calc: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="3" y="1" width="10" height="14" fill="#4b5563"/>
+        <rect x="4" y="2" width="8" height="3" fill="#a7f3d0"/>
+        <rect x="4" y="7" width="2" height="2" fill="#e5e7eb"/>
+        <rect x="7" y="7" width="2" height="2" fill="#e5e7eb"/>
+        <rect x="10" y="7" width="2" height="2" fill="#f59e0b"/>
+        <rect x="4" y="10" width="2" height="2" fill="#e5e7eb"/>
+        <rect x="7" y="10" width="2" height="2" fill="#e5e7eb"/>
+        <rect x="10" y="10" width="2" height="4" fill="#ef4444"/>
+        <rect x="4" y="13" width="5" height="1" fill="#e5e7eb"/>
+      </svg>`,
+      pfp: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="12" height="12" fill="#3b82f6"/>
+        <rect x="3" y="3" width="10" height="10" fill="#93c5fd"/>
+        <rect x="6" y="4" width="4" height="4" fill="#fde047"/>
+        <rect x="4" y="9" width="8" height="4" fill="#1d4ed8"/>
+        <rect x="2" y="2" width="2" height="2" fill="#ff2a85"/>
+        <rect x="12" y="12" width="2" height="2" fill="#ff2a85"/>
+      </svg>`,
+      media: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="12" height="12" fill="#1f2937"/>
+        <rect x="3" y="3" width="10" height="10" fill="#10b981"/>
+        <polygon points="6,5 6,11 11,8" fill="#ffffff"/>
+      </svg>`,
+      pdf: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="3" y="1" width="10" height="14" fill="#ffffff"/>
+        <rect x="3" y="1" width="10" height="5" fill="#dc2626"/>
+        <rect x="5" y="3" width="6" height="1" fill="#ffffff"/>
+        <rect x="5" y="8" width="6" height="1" fill="#dc2626"/>
+        <rect x="5" y="10" width="5" height="1" fill="#4b5563"/>
+      </svg>`,
+      games: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="1" y="5" width="14" height="7" fill="#7c3aed"/>
+        <rect x="2" y="4" width="12" height="9" fill="#8b5cf6"/>
+        <rect x="4" y="6" width="1" height="4" fill="#ffffff"/>
+        <rect x="3" y="7" width="3" height="2" fill="#ffffff"/>
+        <rect x="10" y="7" width="2" height="2" fill="#f43f5e"/>
+        <rect x="12" y="8" width="2" height="2" fill="#fbbf24"/>
+      </svg>`,
+      paint: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="12" height="12" fill="#ffffff"/>
+        <rect x="3" y="3" width="4" height="4" fill="#ef4444"/>
+        <rect x="9" y="3" width="4" height="4" fill="#3b82f6"/>
+        <rect x="3" y="9" width="4" height="4" fill="#22c55e"/>
+        <rect x="9" y="9" width="4" height="4" fill="#eab308"/>
+      </svg>`,
+      terminal: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="1" y="2" width="14" height="12" fill="#000000"/>
+        <rect x="3" y="5" width="2" height="1" fill="#33ff33"/>
+        <rect x="5" y="6" width="2" height="1" fill="#33ff33"/>
+        <rect x="3" y="7" width="2" height="1" fill="#33ff33"/>
+        <rect x="8" y="8" width="4" height="1" fill="#33ff33"/>
+      </svg>`,
+      settings: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="6" y="1" width="4" height="14" fill="#9ca3af"/>
+        <rect x="1" y="6" width="14" height="4" fill="#9ca3af"/>
+        <rect x="3" y="3" width="10" height="10" fill="#6b7280"/>
+        <rect x="6" y="6" width="4" height="4" fill="#1f2937"/>
+      </svg>`,
+      note: `<svg viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect x="2" y="2" width="12" height="12" fill="#fde047"/>
+        <rect x="2" y="2" width="12" height="3" fill="#eab308"/>
+        <rect x="4" y="7" width="8" height="1" fill="#713f12"/>
+        <rect x="4" y="9" width="6" height="1" fill="#713f12"/>
+      </svg>`
+    };
+
+    /* =========================================================
+       2. SOUND SYNTHESIZER (8-BIT WEB AUDIO BEEPS)
+       ========================================================= */
+    const SoundFX = {
+      enabled: true,
+      ctx: null,
+      play(freq = 520, duration = 0.06, type = "square") {
+        if (!this.enabled) return;
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.05, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        } catch (e) {}
+      }
+    };
+
+    /* =========================================================
+       3. VIRTUAL FILE SYSTEM & PERSISTENT STORAGE
+       ========================================================= */
+    const VFS = {
+      files: [],
+      init() {
+        const saved = localStorage.getItem("byteos_vfs");
+        if (saved) {
+          try {
+            this.files = JSON.parse(saved);
+            return;
+          } catch (e) {}
+        }
+        this.files = [
+          {
+            id: "welcome-txt",
+            name: "Welcome.txt",
+            type: "text",
+            mime: "text/plain",
+            content: "Welcome to ByteOS (8-Bit Static Edition)!\n\n- Drag windows to screen edges to snap left/right.\n- Right-click the desktop for quick actions.\n- Drop local files anywhere into File Explorer.\n- Edit or add GitHub Pages games in ArcadeBox!",
+            updated: new Date().toLocaleDateString()
+          },
+          {
+            id: "readme-md",
+            name: "Chromebook_Tips.txt",
+            type: "text",
+            mime: "text/plain",
+            content: "CTL NL72 Chromebook Notes:\n1. ByteOS runs 100% locally in static HTML.\n2. If a school policy blocks embedding a PDF or game iframe, use the built-in 'Open in New Tab' fallback button.",
+            updated: new Date().toLocaleDateString()
+          }
+        ];
+        this.save();
+      },
+      save() {
+        try {
+          localStorage.setItem("byteos_vfs", JSON.stringify(this.files));
+        } catch (e) {
+          notify("Storage Warning", "Local storage quota reached for large files. File kept in active session memory.");
+        }
+      },
+      addFile(fileObj) {
+        const existingIdx = this.files.findIndex(f => f.name === fileObj.name);
+        if (existingIdx >= 0) {
+          this.files[existingIdx] = { ...this.files[existingIdx], ...fileObj, updated: new Date().toLocaleDateString() };
+        } else {
+          this.files.unshift({
+            id: "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            updated: new Date().toLocaleDateString(),
+            ...fileObj
+          });
+        }
+        this.save();
+        window.dispatchEvent(new Event("vfs-changed"));
+      },
+      deleteFile(id) {
+        this.files = this.files.filter(f => f.id !== id);
+        this.save();
+        window.dispatchEvent(new Event("vfs-changed"));
+      }
+    };
+
+    /* =========================================================
+       4. SYSTEM STATE, PREFERENCES & UNSAVED WORK TRACKER
+       ========================================================= */
+    const OS = {
+      version: document.querySelector('meta[name="build-version"]').content,
+      zIndex: 100,
+      windows: {},
+      unsavedWindows: new Set(),
+      notifications: [],
+      prefs: {
+        theme: "default",
+        wallpaper: "wp-grid",
+        customWallpaper: "",
+        sound: true,
+        games: [
+          { title: "2048 Classic", url: "https://play2048.co/" },
+          { title: "Hextris Puzzle", url: "https://hextris.io/" }
+        ]
+      },
+      loadPrefs() {
+        try {
+          const saved = JSON.parse(localStorage.getItem("byteos_prefs"));
+          if (saved) this.prefs = { ...this.prefs, ...saved };
+        } catch (e) {}
+        this.applyPrefs();
+      },
+      savePrefs() {
+        localStorage.setItem("byteos_prefs", JSON.stringify(this.prefs));
+        this.applyPrefs();
+      },
+      applyPrefs() {
+        document.body.className = this.prefs.theme === "default" ? "" : `theme-${this.prefs.theme}`;
+        const desk = document.getElementById("desktop");
+        desk.className = this.prefs.wallpaper;
+        if (this.prefs.wallpaper === "wp-custom" && this.prefs.customWallpaper) {
+          desk.style.backgroundImage = `url(${this.prefs.customWallpaper})`;
+        } else {
+          desk.style.backgroundImage = "";
+        }
+        SoundFX.enabled = this.prefs.sound;
+        document.getElementById("tray-sound").textContent = this.prefs.sound ? "🔊" : "🔇";
+      },
+      markDirty(winId, isDirty) {
+        if (isDirty) this.unsavedWindows.add(winId);
+        else this.unsavedWindows.delete(winId);
+        const titleEl = document.querySelector(`#${winId} .win-title-text`);
+        if (titleEl) {
+          const base = titleEl.dataset.baseTitle;
+          titleEl.textContent = isDirty ? `* ${base} (Unsaved)` : base;
+        }
+      },
+      hasUnsavedWork() {
+        return this.unsavedWindows.size > 0;
+      }
+    };
+
+    /* =========================================================
+       5. NOTIFICATIONS & TOAST SYSTEM
+       ========================================================= */
+    function notify(title, message, actionHtml = "") {
+      const item = {
+        id: Date.now() + Math.random(),
+        title,
+        message,
+        actionHtml,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      };
+      OS.notifications.unshift(item);
+      renderNotifications();
+
+      const toast = document.getElementById("toast-banner");
+      toast.innerHTML = `<strong>${title}</strong><div style="margin-top:4px;">${message}</div>${actionHtml ? `<div style="margin-top:6px;">${actionHtml}</div>` : ""}`;
+      toast.style.display = "block";
+      SoundFX.play(660, 0.08);
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => { toast.style.display = "none"; }, 6500);
+    }
+
+    function renderNotifications() {
+      document.getElementById("notif-count").textContent = OS.notifications.length;
+      const list = document.getElementById("notif-list");
+      if (!OS.notifications.length) {
+        list.innerHTML = `<div style="font-size:11px;color:var(--text-muted);padding:8px;">No new alerts.</div>`;
+        return;
+      }
+      list.innerHTML = OS.notifications.map(n => `
+        <div class="notif-card">
+          <div style="display:flex;justify-content:space-between;">
+            <strong>${n.title}</strong>
+            <span>${n.time}</span>
+          </div>
+          <div style="margin-top:3px;">${n.message}</div>
+          ${n.actionHtml ? `<div style="margin-top:5px;">${n.actionHtml}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    /* =========================================================
+       6. WINDOW MANAGER (DRAG, RESIZE, SNAP, MIN/MAX/CLOSE)
+       ========================================================= */
+    function createWindow({ appId, title, icon, width = 520, height = 380, render }) {
+      SoundFX.play(580, 0.05);
+      const id = "win_" + Date.now() + "_" + Math.floor(Math.random() * 999);
+      const offset = (Object.keys(OS.windows).length % 7) * 24;
+      const left = Math.min(40 + offset, window.innerWidth - 320);
+      const top = Math.min(28 + offset, window.innerHeight - 260);
+
+      const win = document.createElement("div");
+      win.id = id;
+      win.className = "os-window focused";
+      win.style.width = Math.min(width, window.innerWidth - 20) + "px";
+      win.style.height = Math.min(height, window.innerHeight - 60) + "px";
+      win.style.left = Math.max(8, left) + "px";
+      win.style.top = Math.max(8, top) + "px";
+      win.style.zIndex = ++OS.zIndex;
+
+      win.innerHTML = `
+        <div class="win-titlebar">
+          <div class="win-title-left">
+            ${icon}
+            <span class="win-title-text" data-base-title="${title}">${title}</span>
+          </div>
+          <div class="win-controls">
+            <button class="btn-8bit win-btn min-btn" title="Minimize">_</button>
+            <button class="btn-8bit win-btn max-btn" title="Maximize">□</button>
+            <button class="btn-8bit win-btn close-btn" title="Close">X</button>
+          </div>
+        </div>
+        <div class="win-content"></div>
+        <div class="win-resize-handle"></div>
+      `;
+
+      document.getElementById("desktop").appendChild(win);
+      const contentEl = win.querySelector(".win-content");
+
+      OS.windows[id] = { id, appId, title, icon, el: win, minimized: false, maximized: false, prevRect: null };
+      focusWindow(id);
+      renderTaskbar();
+
+      // Focus on click
+      win.addEventListener("mousedown", () => focusWindow(id));
+
+      // Controls
+      win.querySelector(".min-btn").onclick = (e) => {
+        e.stopPropagation();
+        toggleMinimize(id);
+      };
+      win.querySelector(".max-btn").onclick = (e) => {
+        e.stopPropagation();
+        toggleMaximize(id);
+      };
+      win.querySelector(".close-btn").onclick = (e) => {
+        e.stopPropagation();
+        closeWindow(id);
+      };
+
+      // Dragging + Edge Snapping
+      const titlebar = win.querySelector(".win-titlebar");
+      titlebar.addEventListener("dblclick", () => toggleMaximize(id));
+      titlebar.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button")) return;
+        if (OS.windows[id].maximized) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const origLeft = win.offsetLeft;
+        const origTop = win.offsetTop;
+        let snapSide = null;
+        const snapPreview = document.getElementById("snap-preview");
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          win.style.left = (origLeft + dx) + "px";
+          win.style.top = Math.max(0, origTop + dy) + "px";
+
+          if (ev.clientX <= 16) {
+            snapSide = "left";
+            snapPreview.className = "left";
+          } else if (ev.clientX >= window.innerWidth - 16) {
+            snapSide = "right";
+            snapPreview.className = "right";
+          } else {
+            snapSide = null;
+            snapPreview.className = "";
+          }
+        };
+
+        const onUp = () => {
+          document.removeEventListener("mousemove", onMove);
+          document.removeEventListener("mouseup", onUp);
+          snapPreview.className = "";
+          if (snapSide === "left") {
+            win.style.left = "0px";
+            win.style.top = "0px";
+            win.style.width = "50%";
+            win.style.height = "100%";
+          } else if (snapSide === "right") {
+            win.style.left = "50%";
+            win.style.top = "0px";
+            win.style.width = "50%";
+            win.style.height = "100%";
+          }
+        };
+
+        document.addEventListener("mousemove", onMove);
+        document.addEventListener("mouseup", onUp);
+      });
+
+      // Resizing
+      const resizer = win.querySelector(".win-resize-handle");
+      resizer.addEventListener("mousedown", (e) => {
+        e.stopPropagation();
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const startW = win.offsetWidth;
+        const startH = win.offsetHeight;
+
+        const onMove = (ev) => {
+          win.style.width = Math.max(280, startW + (ev.clientX - startX)) + "px";
+          win.style.height = Math.max(200, startH + (ev.clientY - startY)) + "px";
+        };
+        const onUp = () => {
+          document.removeEventListener("mousemove", onMove);
+          document.removeEventListener("mouseup", onUp);
+        };
+        document.addEventListener("mousemove", onMove);
+        document.addEventListener("mouseup", onUp);
+      });
+
+      render(contentEl, id);
+      return id;
+    }
+
+    function focusWindow(id) {
+      Object.values(OS.windows).forEach(w => w.el.classList.remove("focused"));
+      if (OS.windows[id]) {
+        OS.windows[id].el.classList.add("focused");
+        OS.windows[id].el.classList.remove("minimized");
+        OS.windows[id].minimized = false;
+        OS.windows[id].el.style.zIndex = ++OS.zIndex;
+      }
+      renderTaskbar();
+    }
+
+    function toggleMinimize(id) {
+      const w = OS.windows[id];
+      if (!w) return;
+      w.minimized = !w.minimized;
+      w.el.classList.toggle("minimized", w.minimized);
+      renderTaskbar();
+    }
+
+    function toggleMaximize(id) {
+      const w = OS.windows[id];
+      if (!w) return;
+      w.maximized = !w.maximized;
+      w.el.classList.toggle("maximized", w.maximized);
+    }
+
+    function closeWindow(id) {
+      const w = OS.windows[id];
+      if (!w) return;
+      if (OS.unsavedWindows.has(id)) {
+        if (!confirm("This window has unsaved changes. Close anyway?")) return;
+        OS.unsavedWindows.delete(id);
+      }
+      SoundFX.play(320, 0.06);
+      w.el.remove();
+      delete OS.windows[id];
+      renderTaskbar();
+    }
+
+    function renderTaskbar() {
+      const bar = document.getElementById("taskbar-apps");
+      bar.innerHTML = "";
+      Object.values(OS.windows).forEach(w => {
+        const btn = document.createElement("button");
+        const isFocused = w.el.classList.contains("focused") && !w.minimized;
+        btn.className = "btn-8bit task-tab" + (isFocused ? " active-tab" : "");
+        btn.innerHTML = `${w.icon} <span>${w.title}</span>`;
+        btn.onclick = () => {
+          if (isFocused) toggleMinimize(w.id);
+          else focusWindow(w.id);
+        };
+        bar.appendChild(btn);
+      });
+    }
+
+    /* =========================================================
+       7. STICKY NOTES WIDGET SYSTEM
+       ========================================================= */
+    function addStickyNote(savedNote = null) {
+      const id = savedNote ? savedNote.id : "note_" + Date.now();
+      const note = document.createElement("div");
+      note.className = "sticky-note";
+      note.id = id;
+      note.style.left = (savedNote ? savedNote.left : 140 + Math.floor(Math.random() * 120)) + "px";
+      note.style.top = (savedNote ? savedNote.top : 60 + Math.floor(Math.random() * 100)) + "px";
+
+      note.innerHTML = `
+        <div class="sticky-header">
+          <span>PINNED NOTE</span>
+          <span style="cursor:pointer;" class="del-note">X</span>
+        </div>
+        <textarea class="sticky-body" placeholder="Type quick note...">${savedNote ? savedNote.text : ""}</textarea>
+      `;
+
+      document.getElementById("desktop").appendChild(note);
+
+      const saveAllNotes = () => {
+        const all = Array.from(document.querySelectorAll(".sticky-note")).map(el => ({
+          id: el.id,
+          left: el.offsetLeft,
+          top: el.offsetTop,
+          text: el.querySelector("textarea").value
+        }));
+        localStorage.setItem("byteos_notes", JSON.stringify(all));
+      };
+
+      note.querySelector("textarea").addEventListener("input", saveAllNotes);
+      note.querySelector(".del-note").onclick = () => {
+        note.remove();
+        saveAllNotes();
+      };
+
+      const header = note.querySelector(".sticky-header");
+      header.addEventListener("mousedown", (e) => {
+        if (e.target.classList.contains("del-note")) return;
+        const sx = e.clientX, sy = e.clientY;
+        const ol = note.offsetLeft, ot = note.offsetTop;
+        const move = (ev) => {
+          note.style.left = (ol + ev.clientX - sx) + "px";
+          note.style.top = Math.max(0, ot + ev.clientY - sy) + "px";
+        };
+        const up = () => {
+          document.removeEventListener("mousemove", move);
+          document.removeEventListener("mouseup", up);
+          saveAllNotes();
+        };
+        document.addEventListener("mousemove", move);
+        document.addEventListener("mouseup", up);
+      });
+
+      if (!savedNote) saveAllNotes();
+    }
+
+    function loadStickyNotes() {
+      try {
+        const notes = JSON.parse(localStorage.getItem("byteos_notes") || "[]");
+        notes.forEach(n => addStickyNote(n));
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       8. HELPER: IMPORT LOCAL FILES (SAFE FOR CHROMEBOOKS)
+       ========================================================= */
+    function handleLocalFileList(fileList, autoOpen = true) {
+      Array.from(fileList).forEach(file => {
+        const lower = file.name.toLowerCase();
+        if (file.type.startsWith("image/") || /\.(png|jpg|jpeg|gif|webp|svg)$/.test(lower)) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const fObj = { name: file.name, type: "image", mime: file.type, dataUrl: reader.result };
+            VFS.addFile(fObj);
+            if (autoOpen) APPS.pfp.launch(fObj);
+          };
+          reader.readAsDataURL(file);
+        } else if (file.type.startsWith("audio/") || file.type.startsWith("video/") || /\.(mp3|wav|ogg|mp4|webm)$/.test(lower)) {
+          const blobUrl = URL.createObjectURL(file);
+          const fObj = { name: file.name, type: "media", mime: file.type || "video/mp4", blobUrl };
+          if (autoOpen) APPS.media.launch(fObj);
+        } else if (file.type === "application/pdf" || lower.endsWith(".pdf")) {
+          const blobUrl = URL.createObjectURL(file);
+          const fObj = { name: file.name, type: "pdf", mime: "application/pdf", blobUrl };
+          if (autoOpen) APPS.pdf.launch(fObj);
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const fObj = { name: file.name, type: "text", mime: "text/plain", content: reader.result };
+            VFS.addFile(fObj);
+            if (autoOpen) APPS.editor.launch(fObj);
+          };
+          reader.readAsText(file);
+        }
+      });
+    }
+
+    /* =========================================================
+       9. APPLICATIONS SUITE
+       ========================================================= */
+    const APPS = {
+      explorer: {
+        name: "File Explorer",
+        icon: ICONS.explorer,
+        desktop: true,
+        launch() {
+          createWindow({
+            appId: "explorer",
+            title: "File Explorer — C:\\ByteDrive",
+            icon: ICONS.explorer,
+            width: 560,
+            height: 400,
+            render(container) {
+              container.innerHTML = `
+                <div class="toolbar">
+                  <button class="btn-8bit" id="fe-open-files">📂 Open Local Files</button>
+                  <button class="btn-8bit" id="fe-open-folder">📁 Open Folder</button>
+                  <button class="btn-8bit" id="fe-new-txt">+ New .TXT</button>
+                  <input type="file" id="fe-file-input" multiple style="display:none;" />
+                  <input type="file" id="fe-folder-input" webkitdirectory directory multiple style="display:none;" />
+                </div>
+                <div class="bevel-in" style="padding:4px 8px;font-size:11px;margin-bottom:6px;">
+                  Location: <strong>C:\\ByteDrive\\</strong> (Drag & drop local files anywhere below)
+                </div>
+                <div class="bevel-in file-grid" id="fe-grid"></div>
+              `;
+
+              const grid = container.querySelector("#fe-grid");
+              const fileInput = container.querySelector("#fe-file-input");
+              const folderInput = container.querySelector("#fe-folder-input");
+
+              container.querySelector("#fe-open-files").onclick = () => fileInput.click();
+              container.querySelector("#fe-open-folder").onclick = () => folderInput.click();
+              container.querySelector("#fe-new-txt").onclick = () => APPS.editor.launch();
+
+              fileInput.onchange = (e) => handleLocalFileList(e.target.files, false);
+              folderInput.onchange = (e) => {
+                handleLocalFileList(e.target.files, false);
+                notify("Folder Imported", `Loaded ${e.target.files.length} item(s) from selected folder.`);
+              };
+
+              // Drag & Drop Support
+              grid.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                grid.style.outline = "3px dashed var(--accent)";
+              });
+              grid.addEventListener("dragleave", () => { grid.style.outline = "none"; });
+              grid.addEventListener("drop", (e) => {
+                e.preventDefault();
+                grid.style.outline = "none";
+                if (e.dataTransfer.files.length) handleLocalFileList(e.dataTransfer.files, false);
+              });
+
+              const drawFiles = () => {
+                if (!VFS.files.length) {
+                  grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--text-muted);">Drive is empty. Drop files here or click Open Local Files.</div>`;
+                  return;
+                }
+                grid.innerHTML = VFS.files.map(f => {
+                  const ic = f.type === "image" ? ICONS.pfp : f.type === "pdf" ? ICONS.pdf : f.type === "media" ? ICONS.media : ICONS.editor;
+                  return `
+                    <div class="file-card" data-id="${f.id}" title="Double-click to open • Right-click to delete">
+                      ${ic}
+                      <span style="font-size:11px;margin-top:4px;word-break:break-word;">${f.name}</span>
+                    </div>
+                  `;
+                }).join("");
+
+                grid.querySelectorAll(".file-card").forEach(card => {
+                  const fileObj = VFS.files.find(x => x.id === card.dataset.id);
+                  card.ondblclick = () => {
+                    if (!fileObj) return;
+                    if (fileObj.type === "image") APPS.pfp.launch(fileObj);
+                    else if (fileObj.type === "media") APPS.media.launch(fileObj);
+                    else if (fileObj.type === "pdf") APPS.pdf.launch(fileObj);
+                    else APPS.editor.launch(fileObj);
+                  };
+                  card.oncontextmenu = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (confirm(`Delete "${fileObj.name}" from ByteDrive?`)) {
+                      VFS.deleteFile(fileObj.id);
+                    }
+                  };
+                });
+              };
+
+              drawFiles();
+              window.addEventListener("vfs-changed", drawFiles);
+            }
+          });
+        }
+      },
+
+      editor: {
+        name: "BytePad",
+        icon: ICONS.editor,
+        desktop: true,
+        launch(fileObj = null) {
+          const initialName = fileObj ? fileObj.name : "Untitled.txt";
+          createWindow({
+            appId: "editor",
+            title: `BytePad — ${initialName}`,
+            icon: ICONS.editor,
+            width: 540,
+            height: 410,
+            render(container, winId) {
+              container.innerHTML = `
+                <div class="toolbar">
+                  <button class="btn-8bit" id="bp-new">New</button>
+                  <button class="btn-8bit" id="bp-open">Open</button>
+                  <button class="btn-8bit" id="bp-save">💾 Save to OS</button>
+                  <button class="btn-8bit" id="bp-export">⬇ Download</button>
+                  <input type="text" id="bp-filename" class="bevel-in" value="${initialName}" style="padding:3px 6px;width:140px;margin-left:auto;" />
+                  <input type="file" id="bp-file-in" accept=".txt,.md,.json,.csv,.html,.js,.css" style="display:none;" />
+                </div>
+                <textarea id="bp-area" class="bevel-in" style="flex:1;width:100%;padding:8px;font-size:13px;resize:none;outline:none;line-height:1.45;">${fileObj && fileObj.content ? fileObj.content : ""}</textarea>
+                <div id="bp-status" style="font-size:11px;margin-top:4px;display:flex;justify-content:space-between;">
+                  <span>Ready</span>
+                  <span id="bp-counts">0 chars | 0 words</span>
+                </div>
+              `;
+
+              const area = container.querySelector("#bp-area");
+              const fname = container.querySelector("#bp-filename");
+              const counts = container.querySelector("#bp-counts");
+              const fileIn = container.querySelector("#bp-file-in");
+
+              const updateCounts = () => {
+                const txt = area.value;
+                const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+                counts.textContent = `${txt.length} chars | ${words} words`;
+              };
+              updateCounts();
+
+              area.addEventListener("input", () => {
+                OS.markDirty(winId, true);
+                updateCounts();
+              });
+
+              container.querySelector("#bp-new").onclick = () => {
+                area.value = "";
+                fname.value = "Untitled.txt";
+                OS.markDirty(winId, false);
+                updateCounts();
+              };
+
+              container.querySelector("#bp-open").onclick = () => fileIn.click();
+              fileIn.onchange = (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => {
+                  area.value = r.result;
+                  fname.value = f.name;
+                  OS.markDirty(winId, false);
+                  updateCounts();
+                };
+                r.readAsText(f);
+              };
+
+              container.querySelector("#bp-save").onclick = () => {
+                const name = fname.value.trim() || "Untitled.txt";
+                VFS.addFile({ name, type: "text", mime: "text/plain", content: area.value });
+                OS.markDirty(winId, false);
+                notify("BytePad Saved", `"${name}" saved to ByteDrive.`);
+              };
+
+              container.querySelector("#bp-export").onclick = () => {
+                const name = fname.value.trim() || "Untitled.txt";
+                const blob = new Blob([area.value], { type: "text/plain" });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = name;
+                a.click();
+                OS.markDirty(winId, false);
+              };
+            }
+          });
+        }
+      },
+
+      calc: {
+        name: "8-Bit Calc",
+        icon: ICONS.calc,
+        desktop: true,
+        launch() {
+          createWindow({
+            appId: "calc",
+            title: "8-Bit Calculator",
+            icon: ICONS.calc,
+            width: 310,
+            height: 390,
+            render(container) {
+              container.innerHTML = `
+                <input type="text" id="calc-screen" class="bevel-in calc-display" value="0" readonly />
+                <div class="calc-grid" id="calc-keys"></div>
+              `;
+              const screen = container.querySelector("#calc-screen");
+              const keys = ["C", "⌫", "%", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "+/-", "="];
+              let expr = "";
+
+              const press = (k) => {
+                SoundFX.play(700, 0.03);
+                if (k === "C") {
+                  expr = "";
+                  screen.value = "0";
+                } else if (k === "⌫") {
+                  expr = expr.slice(0, -1);
+                  screen.value = expr || "0";
+                } else if (k === "+/-") {
+                  if (expr.startsWith("-")) expr = expr.slice(1);
+                  else if (expr) expr = "-" + expr;
+                  screen.value = expr || "0";
+                } else if (k === "=") {
+                  try {
+                    const sanitized = expr.replace(/[^0-9+\-*/.%()]/g, "");
+                    const res = Function(`"use strict"; return (${sanitized})`)();
+                    expr = String(Number.isFinite(res) ? Number(res.toFixed(8)) : "Error");
+                    screen.value = expr;
+                  } catch {
+                    screen.value = "Error";
+                    expr = "";
+                  }
+                } else {
+                  expr += k;
+                  screen.value = expr;
+                }
+              };
+
+              const grid = container.querySelector("#calc-keys");
+              keys.forEach(k => {
+                const btn = document.createElement("button");
+                btn.className = "btn-8bit";
+                btn.style.justifyContent = "center";
+                btn.style.fontSize = "15px";
+                btn.textContent = k;
+                btn.onclick = () => press(k);
+                grid.appendChild(btn);
+              });
+            }
+          });
+        }
+      },
+
+      pfp: {
+        name: "PixelView PFP",
+        icon: ICONS.pfp,
+        desktop: true,
+        launch(fileObj = null) {
+          createWindow({
+            appId: "pfp",
+            title: "PixelView — Image & PFP Studio",
+            icon: ICONS.pfp,
+            width: 560,
+            height: 450,
+            render(container) {
+              let zoom = 1;
+              let rotate = 0;
+              let pfpMode = "none"; // none | circle | square
+              let currentSrc = fileObj && fileObj.dataUrl ? fileObj.dataUrl : "";
+
+              container.innerHTML = `
+                <div class="toolbar">
+                  <button class="btn-8bit" id="pv-open">📂 Open Image</button>
+                  <button class="btn-8bit" id="pv-zin">Zoom +</button>
+                  <button class="btn-8bit" id="pv-zout">Zoom -</button>
+                  <button class="btn-8bit" id="pv-rot">↻ Rotate</button>
+                  <button class="btn-8bit" id="pv-mode">PFP Frame: Off</button>
+                  <button class="btn-8bit" id="pv-export">⬇ Export PFP</button>
+                  <input type="file" id="pv-in" accept="image/*" style="display:none;" />
+                </div>
+                <div class="bevel-in pfp-stage" id="pv-stage">
+                  <div class="pfp-frame" id="pv-frame">
+                    <img id="pv-img" style="max-width:100%;max-height:100%;display:${currentSrc ? "block" : "none"};" src="${currentSrc}" />
+                  </div>
+                  <div id="pv-empty" style="position:absolute;background:var(--bg-window);padding:10px;border:2px solid #000;display:${currentSrc ? "none" : "block"};">
+                    Open an image to preview, zoom, rotate, or frame as a PFP!
+                  </div>
+                </div>
+              `;
+
+              const img = container.querySelector("#pv-img");
+              const frame = container.querySelector("#pv-frame");
+              const empty = container.querySelector("#pv-empty");
+              const fileIn = container.querySelector("#pv-in");
+              const modeBtn = container.querySelector("#pv-mode");
+
+              const updateTransform = () => {
+                img.style.transform = `scale(${zoom}) rotate(${rotate}deg)`;
+              };
+
+              container.querySelector("#pv-open").onclick = () => fileIn.click();
+              fileIn.onchange = (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => {
+                  currentSrc = r.result;
+                  img.src = currentSrc;
+                  img.style.display = "block";
+                  empty.style.display = "none";
+                  zoom = 1;
+                  rotate = 0;
+                  updateTransform();
+                };
+                r.readAsDataURL(f);
+              };
+
+              container.querySelector("#pv-zin").onclick = () => { zoom = Math.min(4, +(zoom + 0.2).toFixed(1)); updateTransform(); };
+              container.querySelector("#pv-zout").onclick = () => { zoom = Math.max(0.2, +(zoom - 0.2).toFixed(1)); updateTransform(); };
+              container.querySelector("#pv-rot").onclick = () => { rotate = (rotate + 90) % 360; updateTransform(); };
+
+              modeBtn.onclick = () => {
+                if (pfpMode === "none") {
+                  pfpMode = "circle";
+                  frame.className = "pfp-frame circle-mode";
+                  modeBtn.textContent = "PFP Frame: Circle";
+                } else if (pfpMode === "circle") {
+                  pfpMode = "square";
+                  frame.className = "pfp-frame square-mode";
+                  modeBtn.textContent = "PFP Frame: Square";
+                } else {
+                  pfpMode = "none";
+                  frame.className = "pfp-frame";
+                  modeBtn.textContent = "PFP Frame: Off";
+                }
+              };
+
+              container.querySelector("#pv-export").onclick = () => {
+                if (!currentSrc) return;
+                const canvas = document.createElement("canvas");
+                canvas.width = 256;
+                canvas.height = 256;
+                const ctx = canvas.getContext("2d");
+                if (pfpMode === "circle") {
+                  ctx.beginPath();
+                  ctx.arc(128, 128, 128, 0, Math.PI * 2);
+                  ctx.clip();
+                }
+                ctx.translate(128, 128);
+                ctx.rotate((rotate * Math.PI) / 180);
+                ctx.scale(zoom, zoom);
+                const ratio = Math.min(256 / img.naturalWidth, 256 / img.naturalHeight);
+                const w = img.naturalWidth * ratio;
+                const h = img.naturalHeight * ratio;
+                ctx.drawImage(img, -w / 2, -h / 2, w, h);
+
+                const a = document.createElement("a");
+                a.href = canvas.toDataURL("image/png");
+                a.download = "byteos-pfp.png";
+                a.click();
+              };
+            }
+          });
+        }
+      },
+
+      media: {
+        name: "ByteAmp Media",
+        icon: ICONS.media,
+        desktop: true,
+        launch(fileObj = null) {
+          createWindow({
+            appId: "media",
+            title: "ByteAmp — Audio & Video Player",
+            icon: ICONS.media,
+            width: 500,
+            height: 380,
+            render(container) {
+              container.innerHTML = `
+                <div class="toolbar">
+                  <button class="btn-8bit" id="ba-open">📂 Load Audio / Video</button>
+                  <span id="ba-name" style="font-size:11px;font-weight:bold;">${fileObj ? fileObj.name : "No file loaded"}</span>
+                  <input type="file" id="ba-in" accept="audio/*,video/*" style="display:none;" />
+                </div>
+                <div class="bevel-in" style="flex:1;background:#090d16;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+                  <video id="ba-player" controls style="width:100%;height:100%;background:#000;"></video>
+                </div>
+              `;
+              const player = container.querySelector("#ba-player");
+              const nameEl = container.querySelector("#ba-name");
+              const fileIn = container.querySelector("#ba-in");
+
+              if (fileObj && fileObj.blobUrl) {
+                player.src = fileObj.blobUrl;
+                player.play().catch(() => {});
+              }
+
+              container.querySelector("#ba-open").onclick = () => fileIn.click();
+              fileIn.onchange = (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                nameEl.textContent = f.name;
+                player.src = URL.createObjectURL(f);
+                player.play().catch(() => {});
+              };
+            }
+          });
+        }
+      },
+
+      pdf: {
+        name: "DocReader PDF",
+        icon: ICONS.pdf,
+        desktop: true,
+        launch(fileObj = null) {
+          createWindow({
+            appId: "pdf",
+            title: "DocReader — PDF Viewer",
+            icon: ICONS.pdf,
+            width: 580,
+            height: 460,
+            render(container) {
+              let currentBlob = fileObj ? fileObj.blobUrl : "";
+              container.innerHTML = `
+                <div class="toolbar">
+                  <button class="btn-8bit" id="pdf-open">📂 Open PDF</button>
+                  <button class="btn-8bit" id="pdf-ext" ${currentBlob ? "" : "disabled"}>↗ Open in Tab (Policy Fallback)</button>
+                  <input type="file" id="pdf-in" accept="application/pdf,.pdf" style="display:none;" />
+                </div>
+                <div class="bevel-in" style="flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;">
+                  <iframe id="pdf-frame" style="width:100%;height:100%;border:none;" src="${currentBlob}"></iframe>
+                  <div id="pdf-hint" style="padding:12px;font-size:12px;text-align:center;display:${currentBlob ? "none" : "block"};">
+                    Select a local PDF file to view. If your Chromebook policy blocks inline PDF frames, click <strong>Open in Tab</strong>.
+                  </div>
+                </div>
+              `;
+
+              const frame = container.querySelector("#pdf-frame");
+              const extBtn = container.querySelector("#pdf-ext");
+              const hint = container.querySelector("#pdf-hint");
+              const fileIn = container.querySelector("#pdf-in");
+
+              container.querySelector("#pdf-open").onclick = () => fileIn.click();
+              extBtn.onclick = () => { if (currentBlob) window.open(currentBlob, "_blank"); };
+
+              fileIn.onchange = (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                currentBlob = URL.createObjectURL(f);
+                frame.src = currentBlob;
+                hint.style.display = "none";
+                extBtn.disabled = false;
+              };
+            }
+          });
+        }
+      },
+
+      games: {
+        name: "ArcadeBox",
+        icon: ICONS.games,
+        desktop: true,
+        launch() {
+          createWindow({
+            appId: "games",
+            title: "ArcadeBox — GitHub Pages Game Launcher",
+            icon: ICONS.games,
+            width: 640,
+            height: 460,
+            render(container) {
+              let activeGame = null;
+
+              const draw = () => {
+                if (activeGame) {
+                  container.innerHTML = `
+                    <div class="toolbar">
+                      <button class="btn-8bit" id="ab-back">← Library</button>
+                      <strong>${activeGame.title}</strong>
+                      <button class="btn-8bit" id="ab-newtab" style="margin-left:auto;">↗ Open in New Tab</button>
+                    </div>
+                    <div class="bevel-in" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+                      <iframe src="${activeGame.url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" style="width:100%;height:100%;border:none;background:#000;"></iframe>
+                    </div>
+                  `;
+                  container.querySelector("#ab-back").onclick = () => { activeGame = null; draw(); };
+                  container.querySelector("#ab-newtab").onclick = () => window.open(activeGame.url, "_blank");
+                  return;
+                }
+
+                container.innerHTML = `
+                  <div class="toolbar">
+                    <input type="text" id="ab-title" class="bevel-in" placeholder="Game Title" style="padding:4px;width:140px;" />
+                    <input type="url" id="ab-url" class="bevel-in" placeholder="https://user.github.io/game/" style="padding:4px;flex:1;" />
+                    <button class="btn-8bit" id="ab-add">+ Add Game</button>
+                  </div>
+                  <div class="bevel-in" style="flex:1;padding:10px;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;align-content:start;" id="ab-list"></div>
+                `;
+
+                container.querySelector("#ab-add").onclick = () => {
+                  const title = container.querySelector("#ab-title").value.trim();
+                  const url = container.querySelector("#ab-url").value.trim();
+                  if (!title || !url.startsWith("http")) {
+                    notify("Invalid Game Link", "Enter a valid title and https:// GitHub Pages URL.");
+                    return;
+                  }
+                  OS.prefs.games.push({ title, url });
+                  OS.savePrefs();
+                  draw();
+                };
+
+                const list = container.querySelector("#ab-list");
+                list.innerHTML = OS.prefs.games.map((g, idx) => `
+                  <div class="bevel-out" style="padding:10px;display:flex;flex-direction:column;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      ${ICONS.games}
+                      <strong style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.title}</strong>
+                    </div>
+                    <div style="font-size:10px;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.url}</div>
+                    <div style="display:flex;gap:4px;margin-top:auto;">
+                      <button class="btn-8bit play-btn" data-idx="${idx}" style="flex:1;justify-content:center;">▶ Play</button>
+                      <button class="btn-8bit del-btn" data-idx="${idx}">X</button>
+                    </div>
+                  </div>
+                `).join("");
+
+                list.querySelectorAll(".play-btn").forEach(b => {
+                  b.onclick = () => { activeGame = OS.prefs.games[b.dataset.idx]; draw(); };
+                });
+                list.querySelectorAll(".del-btn").forEach(b => {
+                  b.onclick = () => {
+                    OS.prefs.games.splice(b.dataset.idx, 1);
+                    OS.savePrefs();
+                    draw();
+                  };
+                });
+              };
+
+              draw();
+            }
+          });
+        }
+      },
+
+      paint: {
+        name: "Pixel Paint",
+        icon: ICONS.paint,
+        desktop: true,
+        launch() {
+          createWindow({
+            appId: "paint",
+            title: "Pixel Paint — 32x32 Sprite Studio",
+            icon: ICONS.paint,
+            width: 470,
+            height: 450,
+            render(container, winId) {
+              const colors = ["#000000", "#ffffff", "#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899"];
+              let activeColor = "#000000";
+              let drawing = false;
+
+              container.innerHTML = `
+                <div class="toolbar">
+                  <div id="pp-palette" style="display:flex;gap:3px;"></div>
+                  <button class="btn-8bit" id="pp-clear" style="margin-left:auto;">Clear</button>
+                  <button class="btn-8bit" id="pp-save">💾 Save to OS</button>
+                </div>
+                <div class="bevel-in" style="flex:1;display:flex;align-items:center;justify-content:center;background:#555;">
+                  <canvas id="pp-canvas" width="32" height="32" style="width:320px;height:320px;background:#ffffff;cursor:crosshair;border:2px solid #000;"></canvas>
+                </div>
+              `;
+
+              const canvas = container.querySelector("#pp-canvas");
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, 32, 32);
+
+              const pal = container.querySelector("#pp-palette");
+              colors.forEach(c => {
+                const sw = document.createElement("button");
+                sw.style.cssText = `width:20px;height:20px;background:${c};border:2px solid #000;cursor:pointer;`;
+                sw.onclick = () => { activeColor = c; };
+                pal.appendChild(sw);
+              });
+
+              const plot = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const x = Math.floor(((e.clientX - rect.left) / rect.width) * 32);
+                const y = Math.floor(((e.clientY - rect.top) / rect.height) * 32);
+                ctx.fillStyle = activeColor;
+                ctx.fillRect(x, y, 1, 1);
+                OS.markDirty(winId, true);
+              };
+
+              canvas.addEventListener("mousedown", (e) => { drawing = true; plot(e); });
+              canvas.addEventListener("mousemove", (e) => { if (drawing) plot(e); });
+              window.addEventListener("mouseup", () => { drawing = false; });
+
+              container.querySelector("#pp-clear").onclick = () => {
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, 32, 32);
+                OS.markDirty(winId, false);
+              };
+
+              container.querySelector("#pp-save").onclick = () => {
+                const name = `Sprite_${Date.now().toString().slice(-4)}.png`;
+                VFS.addFile({ name, type: "image", mime: "image/png", dataUrl: canvas.toDataURL("image/png") });
+                OS.markDirty(winId, false);
+                notify("Sprite Saved", `"${name}" saved to ByteDrive. Open in PixelView to set as PFP!`);
+              };
+            }
+          });
+        }
+      },
+
+      terminal: {
+        name: "ByteTerm",
+        icon: ICONS.terminal,
+        desktop: true,
+        launch() {
+          createWindow({
+            appId: "terminal",
+            title: "ByteTerm — Command Prompt",
+            icon: ICONS.terminal,
+            width: 520,
+            height: 360,
+            render(container) {
+              container.style.padding = "0";
+              container.innerHTML = `
+                <div class="term-out" id="bt-out">ByteOS Kernel [Version ${OS.version}]\nType 'help' for available commands.\n\n</div>
+                <div class="term-input-row">
+                  <span>C:\\&gt;</span>
+                  <input type="text" id="bt-in" autocomplete="off" spellcheck="false" />
+                </div>
+              `;
+              const out = container.querySelector("#bt-out");
+              const input = container.querySelector("#bt-in");
+              setTimeout(() => input.focus(), 50);
+
+              const print = (txt) => {
+                out.textContent += txt + "\n";
+                out.scrollTop = out.scrollHeight;
+              };
+
+              input.addEventListener("keydown", (e) => {
+                if (e.key !== "Enter") return;
+                const raw = input.value.trim();
+                input.value = "";
+                print(`C:\\> ${raw}`);
+                if (!raw) return;
+                const [cmd, ...args] = raw.split(" ");
+                const argStr = args.join(" ");
+
+                switch (cmd.toLowerCase()) {
+                  case "help":
+                    print("Commands: help, ls, cat <file>, open <app>, theme <default|gameboy|vapor|terminal>, ver, clear");
+                    break;
+                  case "ls":
+                    print(VFS.files.map(f => ` - ${f.name} [${f.type}]`).join("\n") || "(empty)");
+                    break;
+                  case "cat": {
+                    const f = VFS.files.find(x => x.name.toLowerCase() === argStr.toLowerCase());
+                    print(f && f.content ? f.content : "File not found or binary.");
+                    break;
+                  }
+                  case "open": {
+                    const key = argStr.toLowerCase();
+                    if (APPS[key]) APPS[key].launch();
+                    else print("Apps: explorer, editor, calc, pfp, media, pdf, games, paint, settings");
+                    break;
+                  }
+                  case "theme":
+                    if (["default", "gameboy", "vapor", "terminal"].includes(argStr)) {
+                      OS.prefs.theme = argStr;
+                      OS.savePrefs();
+                      print(`Theme switched to ${argStr}.`);
+                    } else {
+                      print("Usage: theme <default|gameboy|vapor|terminal>");
+                    }
+                    break;
+                  case "ver":
+                    print(`ByteOS Build ${OS.version}`);
+                    break;
+                  case "clear":
+                    out.textContent = "";
+                    break;
+                  default:
+                    print(`Unknown command: '${cmd}'. Type 'help'.`);
+                }
+              });
+            }
+          });
+        }
+      },
+
+      settings: {
+        name: "Settings",
+        icon: ICONS.settings,
+        desktop: true,
+        launch() {
+          createWindow({
+            appId: "settings",
+            title: "Control Panel — Theme & Wallpaper",
+            icon: ICONS.settings,
+            width: 460,
+            height: 410,
+            render(container) {
+              container.innerHTML = `
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <div class="bevel-in" style="padding:10px;">
+                    <strong>1. 8-Bit Color Theme</strong>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                      <button class="btn-8bit th-btn" data-th="default">Classic 95</button>
+                      <button class="btn-8bit th-btn" data-th="gameboy">GameBoy Green</button>
+                      <button class="btn-8bit th-btn" data-th="vapor">Vaporwave 8-Bit</button>
+                      <button class="btn-8bit th-btn" data-th="terminal">CRT Matrix</button>
+                    </div>
+                  </div>
+
+                  <div class="bevel-in" style="padding:10px;">
+                    <strong>2. Desktop Wallpaper</strong>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+                      <button class="btn-8bit wp-btn" data-wp="wp-grid">Neon Grid</button>
+                      <button class="btn-8bit wp-btn" data-wp="wp-stars">Starfield</button>
+                      <button class="btn-8bit wp-btn" data-wp="wp-checker">Retro Tile</button>
+                      <button class="btn-8bit wp-btn" data-wp="wp-sunset">8-Bit Sunset</button>
+                      <button class="btn-8bit" id="set-custom-wp">Upload Image...</button>
+                      <input type="file" id="wp-file-in" accept="image/*" style="display:none;" />
+                    </div>
+                  </div>
+
+                  <div class="bevel-in" style="padding:10px;">
+                    <strong>3. System & Build Info</strong>
+                    <div style="margin-top:6px;font-size:12px;line-height:1.5;">
+                      <div>Build Version: <strong>${OS.version}</strong></div>
+                      <div>Auto-Update Check: <strong>Active (Every 45s)</strong></div>
+                      <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;cursor:pointer;">
+                        <input type="checkbox" id="set-sound" ${OS.prefs.sound ? "checked" : ""} />
+                        Enable 8-Bit Sound Effects
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              `;
+
+              container.querySelectorAll(".th-btn").forEach(b => {
+                b.onclick = () => { OS.prefs.theme = b.dataset.th; OS.savePrefs(); };
+              });
+              container.querySelectorAll(".wp-btn").forEach(b => {
+                b.onclick = () => { OS.prefs.wallpaper = b.dataset.wp; OS.savePrefs(); };
+              });
+              const wpIn = container.querySelector("#wp-file-in");
+              container.querySelector("#set-custom-wp").onclick = () => wpIn.click();
+              wpIn.onchange = (e) => {
+                const f = e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => {
+                  OS.prefs.customWallpaper = r.result;
+                  OS.prefs.wallpaper = "wp-custom";
+                  OS.savePrefs();
+                };
+                r.readAsDataURL(f);
+              };
+              container.querySelector("#set-sound").onchange = (e) => {
+                OS.prefs.sound = e.target.checked;
+                OS.savePrefs();
+              };
+            }
+          });
+        }
+      }
+    };
+
+    /* =========================================================
+       10. DESKTOP ICONS, START MENU, CONTEXT MENU & TRAY
+       ========================================================= */
+    function renderDesktopAndStart() {
+      const iconContainer = document.getElementById("desktop-icons");
+      const startContainer = document.getElementById("start-menu-items");
+      iconContainer.innerHTML = "";
+      startContainer.innerHTML = "";
+
+      Object.entries(APPS).forEach(([key, app]) => {
+        if (app.desktop) {
+          const dIcon = document.createElement("div");
+          dIcon.className = "desktop-icon";
+          dIcon.innerHTML = `${app.icon}<span>${app.name}</span>`;
+          dIcon.onclick = (e) => {
+            e.stopPropagation();
+            document.querySelectorAll(".desktop-icon").forEach(x => x.classList.remove("selected"));
+            dIcon.classList.add("selected");
+          };
+          dIcon.ondblclick = () => app.launch();
+          iconContainer.appendChild(dIcon);
+        }
+
+        const sItem = document.createElement("div");
+        sItem.className = "start-item";
+        sItem.innerHTML = `${app.icon}<span>${app.name}</span>`;
+        sItem.onclick = () => {
+          document.getElementById("start-menu").classList.remove("open");
+          app.launch();
+        };
+        startContainer.appendChild(sItem);
+      });
+
+      const div = document.createElement("div");
+      div.className = "start-divider";
+      startContainer.appendChild(div);
+
+      const noteItem = document.createElement("div");
+      noteItem.className = "start-item";
+      noteItem.innerHTML = `${ICONS.note}<span>New Sticky Note</span>`;
+      noteItem.onclick = () => {
+        document.getElementById("start-menu").classList.remove("open");
+        addStickyNote();
+      };
+      startContainer.appendChild(noteItem);
+    }
+
+    function initSystemTray() {
+      // Clock & Date
+      const updateClock = () => {
+        const now = new Date();
+        const t = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        const d = now.toLocaleDateString([], { month: "short", day: "numeric" });
+        document.getElementById("tray-clock").textContent = `${t} • ${d}`;
+      };
+      updateClock();
+      setInterval(updateClock, 10000);
+
+      // Battery API (Graceful Chromebook/Desktop fallback)
+      const batEl = document.getElementById("tray-battery");
+      if ("getBattery" in navigator) {
+        navigator.getBattery().then(bat => {
+          const syncBat = () => {
+            const pct = Math.round(bat.level * 100);
+            batEl.textContent = `${bat.charging ? "⚡" : "🔋"} ${pct}%`;
+          };
+          syncBat();
+          bat.addEventListener("levelchange", syncBat);
+          bat.addEventListener("chargingchange", syncBat);
+        }).catch(() => { batEl.textContent = "🔌 AC"; });
+      } else {
+        batEl.textContent = "🔌 AC";
+      }
+
+      // Sound Toggle
+      document.getElementById("tray-sound").onclick = () => {
+        OS.prefs.sound = !OS.prefs.sound;
+        OS.savePrefs();
+      };
+
+      // Notification Drawer Toggle
+      document.getElementById("tray-notif").onclick = (e) => {
+        e.stopPropagation();
+        document.getElementById("notif-center").classList.toggle("open");
+      };
+      document.getElementById("clear-notifs-btn").onclick = () => {
+        OS.notifications = [];
+        renderNotifications();
+      };
+
+      // Start Button
+      document.getElementById("start-btn").onclick = (e) => {
+        e.stopPropagation();
+        document.getElementById("start-menu").classList.toggle("open");
+      };
+
+      // Desktop Context Menu
+      const ctxMenu = document.getElementById("context-menu");
+      document.getElementById("desktop").addEventListener("contextmenu", (e) => {
+        if (e.target.closest(".os-window") || e.target.closest(".sticky-note")) return;
+        e.preventDefault();
+        ctxMenu.style.left = Math.min(e.clientX, window.innerWidth - 205) + "px";
+        ctxMenu.style.top = Math.min(e.clientY, window.innerHeight - 190) + "px";
+        ctxMenu.classList.add("open");
+      });
+
+      ctxMenu.querySelectorAll(".ctx-item").forEach(item => {
+        item.onclick = () => {
+          ctxMenu.classList.remove("open");
+          const act = item.dataset.action;
+          if (act === "new-txt") APPS.editor.launch();
+          else if (act === "new-note") addStickyNote();
+          else if (act === "next-wp") {
+            const wps = ["wp-grid", "wp-stars", "wp-checker", "wp-sunset"];
+            const next = wps[(wps.indexOf(OS.prefs.wallpaper) + 1) % wps.length];
+            OS.prefs.wallpaper = next;
+            OS.savePrefs();
+          } else if (act === "refresh") {
+            renderDesktopAndStart();
+            SoundFX.play(780, 0.05);
+          } else if (act === "open-term") APPS.terminal.launch();
+        };
+      });
+
+      // Global click to close popups
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest("#start-menu") && !e.target.closest("#start-btn")) {
+          document.getElementById("start-menu").classList.remove("open");
+        }
+        if (!e.target.closest("#context-menu")) {
+          ctxMenu.classList.remove("open");
+        }
+        if (!e.target.closest("#notif-center") && !e.target.closest("#tray-notif")) {
+          document.getElementById("notif-center").classList.remove("open");
+        }
+        if (!e.target.closest(".desktop-icon")) {
+          document.querySelectorAll(".desktop-icon").forEach(x => x.classList.remove("selected"));
+        }
+      });
+    }
+
+    /* =========================================================
+       11. 45-SECOND SAFE AUTO-UPDATE ENGINE (LOOP-PROOF)
+       ========================================================= */
+    function initAutoUpdater() {
+      let updateNotified = false;
+
+      const performSafeReload = (newVer) => {
+        const loopGuardKey = "byteos_reloaded_" + newVer;
+        if (sessionStorage.getItem(loopGuardKey)) return;
+        sessionStorage.setItem(loopGuardKey, "1");
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", newVer);
+        window.location.replace(url.toString());
+      };
+
+      const checkVersion = async () => {
+        try {
+          const res = await fetch(`${window.location.pathname}?t=${Date.now()}`, {
+            cache: "no-store",
+            headers: { "Cache-Control": "no-cache" }
+          });
+          if (!res.ok) return;
+          const html = await res.text();
+          const match = html.match(/<meta\s+name=["']build-version["']\s+content=["']([^"']+)["']/i);
+          if (!match) return;
+          const remoteVersion = match[1].trim();
+
+          if (remoteVersion && remoteVersion !== OS.version) {
+            if (OS.hasUnsavedWork()) {
+              if (!updateNotified) {
+                updateNotified = true;
+                notify(
+                  "Update Available (" + remoteVersion + ")",
+                  "Save your open work first, then reload to apply the update.",
+                  `<button class="btn-8bit" onclick="location.reload()">Reload Now</button>`
+                );
+              }
+            } else {
+              performSafeReload(remoteVersion);
+            }
+          }
+        } catch (e) {
+          // Offline or local file:// mode — fail silently
+        }
+      };
+
+      setInterval(checkVersion, 45000);
+    }
+
+    /* =========================================================
+       12. ANIMATED 8-BIT BIOS STARTUP SEQUENCE
+       ========================================================= */
+    function runBootSequence() {
+      document.getElementById("boot-logo-slot").innerHTML = ICONS.logo;
+      document.getElementById("start-icon-slot").innerHTML = ICONS.logo;
+
+      const bootScreen = document.getElementById("boot-screen");
+      const logEl = document.getElementById("boot-log");
+      const barEl = document.getElementById("boot-bar");
+
+      const lines = [
+        "BYTE-BIOS (C) 2026 STATIC KERNEL",
+        "CPU: CHROMEBOOK / DESKTOP COMPATIBLE 8-BIT EMU",
+        "MEMORY TEST: 640K OK",
+        "MOUNTING C:\\BYTEDRIVE VIRTUAL STORAGE... OK",
+        "LOADING WINDOW MANAGER & PIXEL ENGINE... OK"
+      ];
+
+      let step = 0;
+      let finished = false;
+
+      const finishBoot = () => {
+        if (finished) return;
+        finished = true;
+        bootScreen.classList.add("hidden");
+        SoundFX.play(523, 0.08);
+        setTimeout(() => SoundFX.play(659, 0.12), 90);
+      };
+
+      bootScreen.onclick = finishBoot;
+      window.addEventListener("keydown", finishBoot, { once: true });
+
+      const timer = setInterval(() => {
+        if (finished) {
+          clearInterval(timer);
+          return;
+        }
+        if (step < lines.length) {
+          logEl.innerHTML += lines[step] + "<br/>";
+          step++;
+          barEl.style.width = (step / lines.length) * 100 + "%";
+          SoundFX.play(300 + step * 70, 0.03);
+        } else {
+          clearInterval(timer);
+          setTimeout(finishBoot, 350);
+        }
+      }, 280);
+    }
+
+    /* =========================================================
+       BOOTSTRAP BYTEOS
+       ========================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      VFS.init();
+      OS.loadPrefs();
+      renderDesktopAndStart();
+      loadStickyNotes();
+      initSystemTray();
+      renderNotifications();
+      initAutoUpdater();
+      runBootSequence();
+    });
+  </script>
+</body>
+</html>
